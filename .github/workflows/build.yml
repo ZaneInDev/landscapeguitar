@@ -10,6 +10,8 @@ on:
 jobs:
     build:
         runs-on: ubuntu-latest
+        permissions:
+            contents: write
         steps:
             - uses: actions/checkout@v4
 
@@ -69,3 +71,19 @@ jobs:
                     **/build/outputs/apk/**/*.apk
                     **/build/libs/*.jar
                 if-no-files-found: warn
+
+            - name: Publish direct APK download (release asset)
+              env:
+                GH_TOKEN: ${{ github.token }}
+              run: |
+                shopt -s nullglob
+                apks=(dist/*.apk)
+                if [ "${#apks[@]}" -eq 0 ]; then
+                  echo "No .apk files in dist/ to publish directly."
+                  exit 0
+                fi
+                tag="build-${GITHUB_RUN_NUMBER:-${GITHUB_RUN_ID}}"
+                if ! gh release view "$tag" >/dev/null 2>&1; then
+                  gh release create "$tag" --title "Build latest (${GITHUB_SHA::7})" --notes "Automated APK build output."
+                fi
+                gh release upload "$tag" ${apks[@]+"${apks[@]}"} --clobber
