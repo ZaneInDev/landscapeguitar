@@ -76,14 +76,14 @@ jobs:
               env:
                 GH_TOKEN: ${{ github.token }}
               run: |
-                shopt -s nullglob
-                apks=(dist/*.apk)
+                shopt -s globstar nullglob
+                apks=(**/build/outputs/apk/**/*.apk)
                 if [ "${#apks[@]}" -eq 0 ]; then
-                  echo "No .apk files in dist/ to publish directly."
+                  echo "No .apk files found under build/outputs/apk to publish directly."
                   exit 0
                 fi
                 tag="build-${GITHUB_RUN_NUMBER:-${GITHUB_RUN_ID}}"
                 if ! gh release view "$tag" >/dev/null 2>&1; then
-                  gh release create "$tag" --title "Build latest (${GITHUB_SHA::7})" --notes "Automated APK build output."
+                  gh release create "$tag" --title "Build ${GITHUB_RUN_NUMBER:-latest} (${GITHUB_SHA::7})" --notes "Automated APK build output."
                 fi
                 gh release upload "$tag" ${apks[@]+"${apks[@]}"} --clobber
