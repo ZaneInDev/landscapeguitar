@@ -1,6 +1,6 @@
 use jni::JNIEnv;
-use jni::objects::JClass;
-use jni::sys::{jfloat, jfloatArray, jint};
+use jni::objects::{JClass, JFloatArray};
+use jni::sys::{jfloat, jint};
 use std::f32::consts::PI;
 use std::sync::{Mutex, OnceLock};
 
@@ -189,10 +189,10 @@ pub extern "system" fn Java_com_example_landscapeguitar_RustAudioEngine_nativeRe
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_example_landscapeguitar_RustAudioEngine_nativeRender(
-    env: JNIEnv,
-    _class: JClass,
-    buffer: jfloatArray,
+pub extern "system" fn Java_com_example_landscapeguitar_RustAudioEngine_nativeRender<'local>(
+    env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    buffer: JFloatArray<'local>,
 ) {
     let len = match env.get_array_length(&buffer) {
         Ok(n) if n > 0 => n as usize,
